@@ -50,3 +50,18 @@ Tomando como referencia los costes de infraestructura de la primera tabla:
 | Microsoft Azure | 30-34 € | 360-408 € |
 | Google Cloud | 74-82 € | 888-984 € |
 
+## 4. Referencias
+
+**Render.** *Render Pricing – Cloud Application Hosting for Developers*. Disponible en: https://render.com [Consultado: noviembre de 2026].
+**Amazon Web Services (AWS).** *AWS Pricing Calculator*. Disponible en: https://calculator.aws [Consultado: noviembre de 2026].
+**Amazon Web Services (AWS).** *Precios de Amazon S3*. Disponible en: https://amazon.com [Consultado: noviembre de 2026].
+**Amazon Web Services (AWS).** *Precios de Amazon CloudFront*. Disponible en: https://amazon.com [Consultado: noviembre de 2026].
+**Amazon Web Services (AWS).** *Precios de AWS App Runner*. Disponible en: https://amazon.com [Consultado: noviembre de 2026].
+**Amazon Web Services (AWS).** *Precios de AWS Certificate Manager*. Disponible en: https://amazon.com [Consultado: noviembre de 2026].
+**Amazon Web Services (AWS).** *Precios de Amazon CloudWatch*. Disponible en: https://amazon.com [Consultado: noviembre de 2026].
+**Microsoft Azure.** *Calculadora de precios de Microsoft Azure*. Disponible en: https://microsoft.com [Consultado: noviembre de 2026].
+**Microsoft Azure.** *Precios de Azure Blob Storage*. Disponible en: https://microsoft.com [Consultado: noviembre de 2026].
+**Google Cloud.** *Precios de Google Cloud Run*. Disponible en: https://google.com [Consultado: noviembre de 2026].
+**Google Cloud.** *Precios de Cloud Storage*. Disponible en: https://google.com [Consultado: noviembre de 2026].
+21. **Cloudflare.** *Cloudflare Registrar – Domain Name Registration*. Disponible en: https://cloudflare.com [Consultado: noviembre de 2026].
+**Let's Encrypt.** *Free SSL/TLS Certificates*. Disponible en: https://letsencrypt.org [Consultado: noviembre de 2026].
