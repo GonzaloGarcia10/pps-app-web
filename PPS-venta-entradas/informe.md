@@ -50,18 +50,46 @@ Tomando como referencia los costes de infraestructura de la primera tabla:
 | Microsoft Azure | 30-34 € | 360-408 € |
 | Google Cloud | 74-82 € | 888-984 € |
 
-## 4. Referencias
+## 4. Referencias bibliográficas
 
-**Render.** *Render Pricing – Cloud Application Hosting for Developers*. Disponible en: https://render.com [Consultado: noviembre de 2026].
-**Amazon Web Services (AWS).** *AWS Pricing Calculator*. Disponible en: https://calculator.aws [Consultado: noviembre de 2026].
-**Amazon Web Services (AWS).** *Precios de Amazon S3*. Disponible en: https://amazon.com [Consultado: noviembre de 2026].
-**Amazon Web Services (AWS).** *Precios de Amazon CloudFront*. Disponible en: https://amazon.com [Consultado: noviembre de 2026].
-**Amazon Web Services (AWS).** *Precios de AWS App Runner*. Disponible en: https://amazon.com [Consultado: noviembre de 2026].
-**Amazon Web Services (AWS).** *Precios de AWS Certificate Manager*. Disponible en: https://amazon.com [Consultado: noviembre de 2026].
-**Amazon Web Services (AWS).** *Precios de Amazon CloudWatch*. Disponible en: https://amazon.com [Consultado: noviembre de 2026].
-**Microsoft Azure.** *Calculadora de precios de Microsoft Azure*. Disponible en: https://microsoft.com [Consultado: noviembre de 2026].
-**Microsoft Azure.** *Precios de Azure Blob Storage*. Disponible en: https://microsoft.com [Consultado: noviembre de 2026].
-**Google Cloud.** *Precios de Google Cloud Run*. Disponible en: https://google.com [Consultado: noviembre de 2026].
-**Google Cloud.** *Precios de Cloud Storage*. Disponible en: https://google.com [Consultado: noviembre de 2026].
-21. **Cloudflare.** *Cloudflare Registrar – Domain Name Registration*. Disponible en: https://cloudflare.com [Consultado: noviembre de 2026].
-**Let's Encrypt.** *Free SSL/TLS Certificates*. Disponible en: https://letsencrypt.org [Consultado: noviembre de 2026].
+Las siguientes fuentes corresponden a las páginas oficiales de los proveedores y se han utilizado como referencia para consultar las características de los servicios, sus tarifas y las opciones de despliegue.
+
+**Render**
+
+- Render. *Pricing – Cloud Application Hosting*. Disponible en: https://render.com/pricing
+- Render. *Static Sites Documentation*. Disponible en: https://render.com/docs/static-sites
+
+**Amazon Web Services (AWS)**
+
+- Amazon Web Services. *AWS Pricing Calculator*. Disponible en: https://calculator.aws/
+- Amazon Web Services. *Amazon RDS for PostgreSQL Pricing*. Disponible en: https://aws.amazon.com/rds/postgresql/pricing/
+- Amazon Web Services. *Amazon S3 Pricing*. Disponible en: https://aws.amazon.com/s3/pricing/
+- Amazon Web Services. *Amazon CloudFront Pricing*. Disponible en: https://aws.amazon.com/cloudfront/pricing/
+- Amazon Web Services. *AWS App Runner Pricing*. Disponible en: https://aws.amazon.com/apprunner/pricing/
+- Amazon Web Services. *AWS Certificate Manager*. Disponible en: https://aws.amazon.com/certificate-manager/
+- Amazon Web Services. *Amazon CloudWatch Pricing*. Disponible en: https://aws.amazon.com/cloudwatch/pricing/
+
+**Microsoft Azure**
+
+- Microsoft Azure. *Azure Pricing Calculator*. Disponible en: https://azure.microsoft.com/pricing/calculator/
+- Microsoft Azure. *Azure App Service Pricing*. Disponible en: https://azure.microsoft.com/pricing/details/app-service/
+- Microsoft Azure. *Azure Static Web Apps Pricing*. Disponible en: https://azure.microsoft.com/pricing/details/app-service/static/
+- Microsoft Azure. *Azure Database for PostgreSQL – Flexible Server Pricing*. Disponible en: https://azure.microsoft.com/pricing/details/postgresql/flexible-server/
+- Microsoft Azure. *Azure Blob Storage Pricing*. Disponible en: https://azure.microsoft.com/pricing/details/storage/blobs/
+- Microsoft Azure. *Azure Monitor Pricing*. Disponible en: https://azure.microsoft.com/pricing/details/monitor/
+
+**Google Cloud**
+
+- Google Cloud. *Google Cloud Pricing Calculator*. Disponible en: https://cloud.google.com/products/calculator
+- Google Cloud. *Cloud Run Pricing*. Disponible en: https://cloud.google.com/run/pricing
+- Google Cloud. *Cloud SQL Pricing*. Disponible en: https://cloud.google.com/sql/pricing
+- Google Cloud. *Cloud Storage Pricing*. Disponible en: https://cloud.google.com/storage/pricing
+- Google Cloud. *Firebase Pricing*. Disponible en: https://firebase.google.com/pricing
+- Google Cloud. *Google Cloud Monitoring Pricing*. Disponible en: https://cloud.google.com/stackdriver/pricing
+
+**Servicios complementarios**
+
+- Cloudflare. *Cloudflare Registrar – Domain Registration Pricing*. Disponible en: https://www.cloudflare.com/products/registrar/
+- Let's Encrypt. *Free SSL/TLS Certificates*. Disponible en: https://letsencrypt.org/
+
+**Fecha de consulta de las fuentes:** noviembre de 2026.
