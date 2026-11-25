@@ -210,3 +210,61 @@ curl -X POST "http://localhost:8000/api/v1/tickets/purchase" \
 ```bash
 pytest -v
 ```
+
+### Tests funcionales (Playwright)
+
+Pruebas e2e de la app web con navegador real. El fixture arranca un servidor
+uvicorn contra un SQLite temporal con datos de ejemplo (`seed.py`) y prueba el
+flujo completo de la interfaz:
+
+| Test | Qué verifica |
+|---|---|
+| `test_home_shows_seeded_events` | La home lista los 23 eventos del seed |
+| `test_home_filters_by_type` | Los filtros por tipo de evento |
+| `test_register_new_user_and_login` | Registro → login → navbar autenticada |
+| `test_register_rejects_duplicate_email` | Registro con email repetido falla |
+| `test_login_with_wrong_password_shows_error` | Login fallido muestra el error |
+| `test_logout` | Logout limpia la sesión |
+| `test_my_tickets_requires_login` | `/my-tickets` redirige a `/login` sin sesión |
+| `test_admin_requires_admin_role` | `/admin` redirige a usuarios no admin |
+| `test_admin_page_visible_for_admin` | El admin ve el panel con recintos |
+| `test_event_page_shows_seats` | El detalle de evento pinta las 120 butacas |
+| `test_purchase_ticket_and_show_in_my_tickets` | Compra completa: butaca → ticket visible |
+| `test_purchase_requires_login` | Comprar sin sesión pide login |
+| `test_cancel_ticket_frees_seat` | Cancelar libera la butaca para otra compra |
+
+```bash
+pip install -r e2e/requirements.txt
+playwright install chromium
+pytest e2e -v
+```
+
+### Test de estrés y anti-DDoS (Locust)
+
+Repartidos entre **despliegue local** y **producción**:
+
+- `stress/locustfile.py` — 3 perfiles de usuarios concurrentes (navegación,
+  autenticación y compra de butacas con manejo de conflictos).
+- `stress/ddos_attack.py` — simula ataques y verifica que la app siga
+  disponible sin errores 5xx:
+  - **Inundación del login** (brute force, ~1200 req/s sostenidos).
+  - **Peticiones malformadas**: body de 5 MB, path traversal, método no
+    permitido, SQLi en el login y content-type inválido.
+  - **Slowloris**: 50 conexiones lentas que saturan workers.
+- `stress/run_stress.sh` — orquesta todo: arranca el servidor local (SQLite +
+  seed) si hace falta, corre Locust y luego las pruebas anti-DDoS.
+
+```bash
+pip install -r stress/requirements.txt
+
+# Local (arranca la app solo si no está corriendo):
+./stress/run_stress.sh                                  # 20 usuarios, 60 s
+./stress/run_stress.sh http://127.0.0.1:8000 50 120 10  # 50 usuarios, 120 s
+
+# Producción (Render) — plan free: duraciones cortas para no quemar la instancia
+./stress/run_stress.sh https://tu-servicio.onrender.com 5 60 1
+```
+
+Resultado local de referencia (10 usuarios / 30 s): 238 peticiones, 0 fallos,
+p95 < 35 ms; anti-DDoS: la app resiste ~1233 req/s de logins inválidos, las
+peticiones malformadas y el slowloris sin dejar de responder.
