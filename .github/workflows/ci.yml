@@ -24,7 +24,9 @@ jobs:
   backend:
     name: Backend · unitarios (pytest)
     runs-on: ubuntu-latest
-    working-directory: PPS-venta-entradas
+    defaults:
+      run:
+        working-directory: PPS-venta-entradas
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,7 +42,9 @@ jobs:
   frontend:
     name: Frontend · SPA React (Vitest)
     runs-on: ubuntu-latest
-    working-directory: PPS-venta-entradas/frontend-react
+    defaults:
+      run:
+        working-directory: PPS-venta-entradas/frontend-react
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,7 +60,9 @@ jobs:
   e2e:
     name: Funcionales · E2E (Playwright)
     runs-on: ubuntu-latest
-    working-directory: PPS-venta-entradas
+    defaults:
+      run:
+        working-directory: PPS-venta-entradas
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -74,7 +80,9 @@ jobs:
   stress:
     name: Extra · Estrés + anti-DDoS (Locust)
     runs-on: ubuntu-latest
-    working-directory: PPS-venta-entradas
+    defaults:
+      run:
+        working-directory: PPS-venta-entradas
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
