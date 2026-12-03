@@ -1,0 +1,48 @@
+# Entorno local completo de la app: web + base de datos Postgres.
+#
+# Uso:
+#   docker compose up -d          # arranca todo
+#   docker compose logs -f app    # ver logs de la app
+#   docker compose down           # parar y eliminar contenedores
+#   docker compose down -v        # idem + borrar la BD (volumen)
+#
+# Una vez arriba:
+#   - app:        http://localhost:8010
+#   - Postgres:   localhost:5432 (ventaentradas_db / ventaentradas_db_user)
+#
+# La app se autocompleta con datos de ejemplo (SEED_ON_START=true).
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ventaentradas_db}
+      POSTGRES_USER: ${POSTGRES_USER:-ventaentradas_db_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ventaentradas_db_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      # Postgres 18+ guarda los datos bajo /var/lib/postgresql (monte único).
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ventaentradas_db_user} -d ${POSTGRES_DB:-ventaentradas_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      PORT: "8000"
+      SEED_ON_START: "true"
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ventaentradas_db_user}:${POSTGRES_PASSWORD:-ventaentradas_db_pass}@db:5432/${POSTGRES_DB:-ventaentradas_db}
+      SECRET_KEY: ${SECRET_KEY:-cambiar-esta-clave-en-produccion}
+    ports:
+      # 8010 en el host; dentro del contenedor sigue siendo 8000 (igual que en Render).
+      - "8010:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

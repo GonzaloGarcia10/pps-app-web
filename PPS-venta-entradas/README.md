@@ -57,6 +57,34 @@ Disponible en:
 | `http://localhost:8000/docs` | Documentación interactiva (Swagger UI) |
 | `http://localhost:8000/redoc` | Documentación ReDoc |
 
+### Ejecución con Docker Compose (entorno local = producción)
+
+`docker-compose.yml` levanta los **dos servicios** tal como funcionan en
+producción (Render): la app y una base de datos Postgres 18 real.
+
+```
+docker compose up -d
+        ┌────────────────┐   ┌─────────────────┐
+  :8010 │ app (FastAPI)  │──▶│ db (Postgres 18)│
+        │ uvicorn :8000  │   │ :5432           │
+        └────────────────┘   └─────────────────┘
+```
+
+```bash
+docker compose up -d          # arranca todo (la app espera a que Postgres esté sano)
+docker compose logs -f app    # ver logs
+docker compose down           # parar
+docker compose down -v        # parar + borrar los datos de la BD
+```
+
+| Servicio | Detalle |
+|---|---|
+| `app` | Construido desde el `Dockerfile`; corre como usuario sin privilegios, autoseed con `SEED_ON_START=true` |
+| `db` | `postgres:18` con volumen persistente (`db-data`); el app lo usa vía `DATABASE_URL=postgresql+psycopg://...@db:5432/...` |
+
+Con el compose arriba, la app está en **`http://localhost:8010`** y la BD en
+`localhost:5432` (usuario `ventaentradas_db_user`).
+
 ## Estructura del Proyecto
 
 ```
@@ -221,6 +249,7 @@ flujo completo de la interfaz:
 |---|---|
 | `test_home_shows_seeded_events` | La home lista los 23 eventos del seed |
 | `test_home_filters_by_type` | Los filtros por tipo de evento |
+| `test_home_navigation_links` | La navegación del navbar lleva a la home |
 | `test_register_new_user_and_login` | Registro → login → navbar autenticada |
 | `test_register_rejects_duplicate_email` | Registro con email repetido falla |
 | `test_login_with_wrong_password_shows_error` | Login fallido muestra el error |
