@@ -1,0 +1,88 @@
+# CI — tests automatizados en cada push / Pull Request.
+#
+# 4 jobs en paralelo sobre runners de GitHub (ubuntu-latest):
+#   backend   → tests unitarios de la API (pytest + FastAPI TestClient)
+#   frontend  → tests de la SPA React (Vitest + Testing Library)
+#   e2e       → tests funcionales con navegador real (Playwright + Chromium)
+#   stress    → Locust + anti-DDoS (extra, carga reducida)
+#
+# No requiere configuración: GitHub habilita Actions por defecto en el repo.
+# Cada corrida queda registrada en la pestaña "Actions".
+
+name: CI — Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend · unitarios (pytest)
+    runs-on: ubuntu-latest
+    working-directory: PPS-venta-entradas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: PPS-venta-entradas/requirements.txt
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Correr tests unitarios (API)
+        run: pytest tests/ -v
+
+  frontend:
+    name: Frontend · SPA React (Vitest)
+    runs-on: ubuntu-latest
+    working-directory: PPS-venta-entradas/frontend-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: PPS-venta-entradas/frontend-react/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Correr tests de componentes
+        run: npm test
+
+  e2e:
+    name: Funcionales · E2E (Playwright)
+    runs-on: ubuntu-latest
+    working-directory: PPS-venta-entradas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: PPS-venta-entradas/requirements.txt
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt -r e2e/requirements.txt
+      - name: Instalar Chromium + dependencias del sistema
+        run: playwright install --with-deps chromium
+      - name: Correr tests E2E (app completa)
+        run: pytest e2e -v
+
+  stress:
+    name: Extra · Estrés + anti-DDoS (Locust)
+    runs-on: ubuntu-latest
+    working-directory: PPS-venta-entradas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: PPS-venta-entradas/requirements.txt
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt -r stress/requirements.txt
+      - name: Locust + pruebas anti-DDoS (carga reducida)
+        run: ./stress/run_stress.sh http://127.0.0.1:8000 8 20 4

@@ -297,3 +297,20 @@ pip install -r stress/requirements.txt
 Resultado local de referencia (10 usuarios / 30 s): 238 peticiones, 0 fallos,
 p95 < 35 ms; anti-DDoS: la app resiste ~1233 req/s de logins inválidos, las
 peticiones malformadas y el slowloris sin dejar de responder.
+
+### CI/CD — GitHub Actions
+
+`.github/workflows/ci.yml` corre **automáticamente en cada push a `main` y en cada
+Pull Request**, con 4 jobs en paralelo sobre un runner de GitHub:
+
+| Job | Qué ejecuta | Suite |
+|---|---|---|
+| `backend` | `pip install -r requirements.txt` + `pytest tests/ -v` | 13 tests unitarios de la API (FastAPI TestClient) |
+| `frontend` | `npm ci` + `npm test` (Vitest) | 13 tests de la SPA React (lógica pura + componentes con Testing Library) |
+| `e2e` | `playwright install --with-deps chromium` + `pytest e2e -v` | 14 tests funcionales con navegador real (Playwright) |
+| `stress` (extra) | `./stress/run_stress.sh http://127.0.0.1:8000 8 20 4` | Locust + anti-DDoS con carga reducida |
+
+- **Puerta de calidad**: el código llega a producción solo si pasa los 4 jobs.
+- No requiere configuración: GitHub habilita Actions por defecto en el repo; cada
+  corrida queda registrada con sus logs y resultados en la pestaña **Actions**.
+- Cada job corre en un runner limpio y en paralelo (≈3-4 min la corrida completa).
