@@ -301,16 +301,31 @@ peticiones malformadas y el slowloris sin dejar de responder.
 ### CI/CD — GitHub Actions
 
 `.github/workflows/ci.yml` corre **automáticamente en cada push a `main` y en cada
-Pull Request**, con 4 jobs en paralelo sobre un runner de GitHub:
+Pull Request**, con 5 jobs en paralelo sobre un runner de GitHub:
 
 | Job | Qué ejecuta | Suite |
 |---|---|---|
-| `backend` | `pip install -r requirements.txt` + `pytest tests/ -v` | 13 tests unitarios de la API (FastAPI TestClient) |
+| `backend` | `pip install -r requirements.txt` + `pytest tests/ -v` | 18 tests (13 API + 5 de dependencias) con FastAPI TestClient |
 | `frontend` | `npm ci` + `npm test` (Vitest) | 13 tests de la SPA React (lógica pura + componentes con Testing Library) |
 | `e2e` | `playwright install --with-deps chromium` + `pytest e2e -v` | 14 tests funcionales con navegador real (Playwright) |
+| `dependencies` | `pip-audit` + `npm audit` | Auditoría de vulnerabilidades en dependencias Python y npm |
 | `stress` (extra) | `./stress/run_stress.sh http://127.0.0.1:8000 8 20 4` | Locust + anti-DDoS con carga reducida |
 
-- **Puerta de calidad**: el código llega a producción solo si pasa los 4 jobs.
+- **Puerta de calidad**: el código llega a producción solo si pasa los 5 jobs.
 - No requiere configuración: GitHub habilita Actions por defecto en el repo; cada
   corrida queda registrada con sus logs y resultados en la pestaña **Actions**.
 - Cada job corre en un runner limpio y en paralelo (≈3-4 min la corrida completa).
+
+### Análisis de dependencias (Dependabot + auditoría)
+
+Además del job `dependencies` del CI, el repo incluye `.github/dependabot.yml`:
+
+- **Dependabot** abre PRs automáticos cuando una dependencia tiene una
+  vulnerabilidad conocida o una versión nueva (ecosistemas: `pip`, `npm`,
+  `docker` y `github-actions`).
+- El job `dependencies` del CI **falla** si `pip-audit` o `npm audit` encuentran
+  vulnerabilidades de seguridad (nivel `high` en npm), actuando como barrera.
+- Como resultado de esta auditoría se **retiró `python-jose`** (vulnerable a
+  PYSEC-2026-4298 y PYSEC-2026-1325, sin corrección disponible) y se migró a
+  **PyJWT**; y se actualizaron `react-router` y `vitest` a versiones sin
+  vulnerabilidades conocidas.

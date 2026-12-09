@@ -1,0 +1,39 @@
+# Dependabot — análisis y mantenimiento automático de dependencias.
+#
+# Abre PRs automáticamente cuando:
+#   - una dependencia tiene una vulnerabilidad conocida (alerta de seguridad), o
+#   - hay una versión nueva disponible.
+#
+# Nota: el ecosistema "pip" de Dependabot solo lee el `requirements.txt`
+# principal de cada directorio; los requirements de e2e/ y stress/ se auditan
+# en el job `dependencies` del CI (pip-audit), no vía Dependabot.
+
+version: 2
+
+updates:
+  # Backend Python (PPS-venta-entradas/requirements.txt)
+  - package-ecosystem: "pip"
+    directory: "/PPS-venta-entradas"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+
+  # Frontend React (package.json / package-lock.json)
+  - package-ecosystem: "npm"
+    directory: "/PPS-venta-entradas/frontend-react"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+
+  # Imagen Docker (Dockerfile)
+  - package-ecosystem: "docker"
+    directory: "/PPS-venta-entradas"
+    schedule:
+      interval: "weekly"
+
+  # Las propias GitHub Actions del pipeline (.github/workflows/)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

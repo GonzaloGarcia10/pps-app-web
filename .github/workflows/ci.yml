@@ -1,13 +1,15 @@
 # CI — tests automatizados en cada push / Pull Request.
 #
-# 4 jobs en paralelo sobre runners de GitHub (ubuntu-latest):
-#   backend   → tests unitarios de la API (pytest + FastAPI TestClient)
-#   frontend  → tests de la SPA React (Vitest + Testing Library)
-#   e2e       → tests funcionales con navegador real (Playwright + Chromium)
-#   stress    → Locust + anti-DDoS (extra, carga reducida)
+# 5 jobs en paralelo sobre runners de GitHub (ubuntu-latest):
+#   backend      → tests unitarios de la API (pytest + FastAPI TestClient)
+#   frontend     → tests de la SPA React (Vitest + Testing Library)
+#   e2e          → tests funcionales con navegador real (Playwright + Chromium)
+#   dependencies → auditoría de vulnerabilidades (pip-audit + npm audit)
+#   stress       → Locust + anti-DDoS (extra, carga reducida)
 #
 # No requiere configuración: GitHub habilita Actions por defecto en el repo.
 # Cada corrida queda registrada en la pestaña "Actions".
+# Además, .github/dependabot.yml abre PRs automáticos de actualización.
 
 name: CI — Tests
 
@@ -76,6 +78,28 @@ jobs:
         run: playwright install --with-deps chromium
       - name: Correr tests E2E (app completa)
         run: pytest e2e -v
+
+  dependencies:
+    name: Dependencias · auditoría de vulnerabilidades
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: PPS-venta-entradas
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar pip-audit
+        run: pip install pip-audit
+      - name: Auditar dependencias Python (pip-audit)
+        run: |
+          pip-audit -r requirements.txt
+          pip-audit -r e2e/requirements.txt
+          pip-audit -r stress/requirements.txt
+      - name: Auditar dependencias npm (frontend)
+        working-directory: PPS-venta-entradas/frontend-react
+        run: npm audit --omit=dev --audit-level=high
 
   stress:
     name: Extra · Estrés + anti-DDoS (Locust)

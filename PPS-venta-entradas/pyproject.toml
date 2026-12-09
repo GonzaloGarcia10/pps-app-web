@@ -9,7 +9,7 @@ dependencies = [
     "sqlalchemy",
     "pydantic",
     "pydantic-settings",
-    "python-jose[cryptography]",
+    "pyjwt>=2.10.1",
     "passlib[bcrypt]",
     "python-multipart",
     "alembic",

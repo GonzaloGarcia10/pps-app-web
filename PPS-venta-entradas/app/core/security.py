@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional
-from jose import JWTError, jwt
+
+import jwt
 from passlib.context import CryptContext
 
 from app.core.config import settings
@@ -45,7 +46,7 @@ def decode_token(token: str, expected_type: Optional[str] = None) -> Optional[di
     o si el claim 'type' no coincide con el esperado."""
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-    except JWTError:
+    except jwt.PyJWTError:
         return None
     if expected_type and payload.get("type") != expected_type:
         return None
