@@ -1,5 +1,13 @@
 apply plugin: 'com.android.application'
 
+// Firebase (push): el plugin google-services solo se aplica si existe un
+// google-services.json real en esta carpeta (ver FIREBASE.md en la raíz del
+// proyecto). Sin ese archivo la app compila igual y la sección de push
+// muestra "Firebase no configurado" en vez de fallar.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
+
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion

@@ -15,6 +15,7 @@ Aplicación completa (API REST + interfaz web) desarrollada con FastAPI para la 
 - Tipos de eventos: cine, teatro, concierto, deporte, congreso, otro
 - Panel de administración web para crear recintos, eventos y asientos
 - **Versión móvil instalable (PWA)**: manifest, service worker con soporte offline y botón de instalación
+- **App nativa Android (Capacitor)**: APK con auth Bearer, URL de API configurable y push **Firebase Cloud Messaging** (ver `FIREBASE.md`)
 
 ## Instalación
 
@@ -211,7 +212,9 @@ enfoque híbrido.
 1. ✅ **Fase 1 — PWA**: instalación, offline básico y mejoras visuales móvil.
 2. ✅ **Fase 2 — APK nativa con Capacitor** (sección siguiente): shell Android nativo que
    reutiliza la SPA React, con auth Bearer y URL de API configurable.
-3. ⏳ **Fase 3 — Firebase** como plataforma de respaldo (push, analítica o auth).
+3. ✅ **Fase 3 — Firebase Cloud Messaging**: push para Android con
+   [`@capacitor-firebase/messaging`](FIREBASE.md) (guía de configuración paso a paso en
+   `FIREBASE.md`; la app compila y funciona incluso sin configurar el proyecto Firebase).
 
 ### Fase 2 — App nativa Android (Capacitor)
 

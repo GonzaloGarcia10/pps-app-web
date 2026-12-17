@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { getApiBase, setApiBase } from '../api'
 import { useAuth } from '../auth'
+import { enablePush, getPushStatus } from '../firebase'
 
 // Pantalla "Conexión": solo útil en la app móvil (Capacitor), donde la URL
 // de la API no puede ser relativa. Permite apuntar la app a otro backend
@@ -13,6 +14,51 @@ export default function Settings() {
   const navigate = useNavigate()
   const [url, setUrl] = useState(getApiBase())
   const [saved, setSaved] = useState(false)
+
+  // --- Firebase push ---
+  const [push, setPush] = useState(null)
+  const [pushBusy, setPushBusy] = useState(false)
+  const [pushMsg, setPushMsg] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    getPushStatus().then((status) => {
+      if (active) setPush(status)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleEnablePush = async () => {
+    setPushBusy(true)
+    setPushMsg(null)
+    try {
+      const token = await enablePush()
+      setPush((prev) => ({ ...prev, permission: 'granted', token }))
+      setPushMsg({
+        type: 'success',
+        text: '✅ Notificaciones activadas. Copia el token para enviar pushes de prueba desde la consola de Firebase (ver FIREBASE.md).',
+      })
+    } catch (err) {
+      setPushMsg({
+        type: 'danger',
+        text: `${err.message}. Comprueba que google-services.json está en android/app/ y que recompilaste la app (FIREBASE.md).`,
+      })
+    } finally {
+      setPushBusy(false)
+    }
+  }
+
+  const handleCopyToken = async () => {
+    if (!push?.token) return
+    try {
+      await navigator.clipboard.writeText(push.token)
+      setPushMsg({ type: 'success', text: 'Token copiado al portapapeles.' })
+    } catch {
+      setPushMsg({ type: 'warning', text: 'No se pudo copiar: selecciona el texto manualmente.' })
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -73,6 +119,65 @@ export default function Settings() {
                 ✅ URL guardada. Inicia sesión de nuevo: la sesión anterior se
                 invalidó al cambiar de servidor.
               </div>
+            )}
+
+            {push?.supported && (
+              <>
+                <hr className="my-4" />
+                <h5 className="fw-bold">📬 Notificaciones push (Firebase)</h5>
+                {!push.configured && (
+                  <div className="alert alert-warning small mb-2" role="alert">
+                    ⚠️ Firebase no está configurado en esta compilación. Añade tu{' '}
+                    <code>google-services.json</code> en <code>android/app/</code> y
+                    recompila siguiendo <strong>FIREBASE.md</strong>.
+                  </div>
+                )}
+                {push.configured && (
+                  <>
+                    <p className="text-muted small mb-2">
+                      Permiso de notificaciones:{' '}
+                      {push.permission === 'granted'
+                        ? '✅ concedido'
+                        : push.permission === 'denied'
+                          ? '🚫 denegado (actívalo en los ajustes de Android)'
+                          : '⏳ pendiente'}
+                    </p>
+                    {push.token ? (
+                      <div className="input-group input-group-sm mb-2">
+                        <span className="input-group-text">Token FCM</span>
+                        <input
+                          readOnly
+                          className="form-control font-monospace text-muted"
+                          style={{ fontSize: '.7rem' }}
+                          value={push.token}
+                          onFocus={(e) => e.target.select()}
+                        />
+                        <button
+                          className="btn btn-outline-secondary btn-sm"
+                          type="button"
+                          onClick={handleCopyToken}
+                        >
+                          Copiar
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        className="btn btn-primary w-100"
+                        type="button"
+                        disabled={pushBusy}
+                        onClick={handleEnablePush}
+                      >
+                        {pushBusy ? 'Activando…' : '📬 Activar notificaciones'}
+                      </button>
+                    )}
+                  </>
+                )}
+                {pushMsg && (
+                  <div className={`alert alert-${pushMsg.type} small mb-0 mt-2`} role="status">
+                    {pushMsg.text}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
