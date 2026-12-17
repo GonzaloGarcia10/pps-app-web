@@ -95,7 +95,7 @@ export default function EventDetail() {
           {seats.length === 0 ? (
             <p className="text-muted text-center mb-0">No hay butacas cargadas para este evento.</p>
           ) : (
-            <div className="text-center">
+            <div className="text-center seats-scroll">
               {Object.keys(rows)
                 .sort()
                 .map((key) => {
