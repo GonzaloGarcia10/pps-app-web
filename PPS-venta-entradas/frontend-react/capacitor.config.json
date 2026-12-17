@@ -1,0 +1,11 @@
+{
+  "appId": "com.gonzalogarcia.entradas",
+  "appName": "Entradas",
+  "webDir": "dist",
+  "server": {
+    "androidAllowMixedContent": true
+  },
+  "android": {
+    "backgroundColor": "#1e1b4b"
+  }
+}

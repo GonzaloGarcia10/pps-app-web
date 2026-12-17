@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 
+import { isMobileMode } from '../api'
 import { useAuth } from '../auth'
 import { canManage, ROLE_LABELS } from '../utils'
 
@@ -35,6 +36,13 @@ export default function Navbar() {
                 Eventos
               </NavLink>
             </li>
+            {isMobileMode() && (
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/settings" title="Configuración de conexión">
+                  ⚙️ Conexión
+                </NavLink>
+              </li>
+            )}
             {canManage(user) && (
               <li className="nav-item">
                 <NavLink className="nav-link" to="/admin">

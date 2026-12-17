@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
-import { apiJson } from './api'
+import { apiJson, clearTokens, isMobileMode, setTokens } from './api'
 
 const AuthContext = createContext(null)
 
@@ -26,7 +26,15 @@ export function AuthProvider({ children }) {
   const login = useCallback(
     async (username, password) => {
       const form = new URLSearchParams({ username, password })
-      await apiJson('/auth/login', { method: 'POST', body: form })
+      // Móvil: flujo Bearer (/auth/token devuelve access + refresh en el cuerpo).
+      // Web: flujo por cookies HttpOnly (/auth/login las establece).
+      const data = await apiJson(isMobileMode() ? '/auth/token' : '/auth/login', {
+        method: 'POST',
+        body: form,
+      })
+      if (isMobileMode() && data?.access_token) {
+        setTokens(data.access_token, data.refresh_token)
+      }
       return refresh()
     },
     [refresh],
@@ -36,6 +44,7 @@ export function AuthProvider({ children }) {
     try {
       await apiJson('/auth/logout', { method: 'POST' })
     } finally {
+      clearTokens()
       setUser(null)
     }
   }, [])

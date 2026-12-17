@@ -15,7 +15,7 @@ from app.db.session import get_db
 from app.api.deps import get_current_active_user
 from app.models.user import User as UserModel, UserRole
 from app.schemas.user import User, UserCreate
-from app.schemas.token import Token
+from app.schemas.token import MobileToken, RefreshTokenRequest, Token
 
 router = APIRouter()
 
@@ -113,6 +113,71 @@ def refresh(request: Request, response: Response, db: Session = Depends(get_db))
         raise HTTPException(status_code=401, detail="User not found or inactive")
     access_token = _set_auth_cookies(response, user.username)
     return {"access_token": access_token, "token_type": "bearer"}
+
+
+@router.post("/token", response_model=MobileToken)
+def login_mobile(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
+):
+    """Login estilo OAuth2 para clientes móviles (app Capacitor/React Native).
+
+    Devuelve access + refresh token en el cuerpo y NO establece cookies:
+    la app móvil guarda los tokens en su almacenamiento privado y los envía
+    en el header `Authorization: Bearer`. El flujo por cookies (web) no se ve
+    afectado y sigue siendo HttpOnly.
+    """
+    user = db.query(UserModel).filter(UserModel.username == form_data.username).first()
+    if not user or not verify_password(form_data.password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    if not user.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Inactive user")
+    return MobileToken(
+        access_token=create_access_token(
+            data={"sub": user.username},
+            expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        ),
+        refresh_token=create_refresh_token(
+            data={"sub": user.username},
+            expires_delta=timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
+        ),
+        token_type="bearer",
+    )
+
+
+@router.post("/token/refresh", response_model=MobileToken)
+def refresh_mobile(body: RefreshTokenRequest, db: Session = Depends(get_db)):
+    """Rota el refresh token de un cliente móvil y emite un nuevo par.
+
+    Equivalente móvil de POST /auth/refresh (que solo lee la cookie).
+    """
+    username = decode_refresh_token(body.refresh_token)
+    if not username:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token",
+        )
+    user = db.query(UserModel).filter(UserModel.username == username).first()
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found or inactive",
+        )
+    return MobileToken(
+        access_token=create_access_token(
+            data={"sub": user.username},
+            expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        ),
+        refresh_token=create_refresh_token(
+            data={"sub": user.username},
+            expires_delta=timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
+        ),
+        token_type="bearer",
+    )
 
 
 @router.post("/logout")

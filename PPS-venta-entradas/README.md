@@ -125,7 +125,10 @@ seed.py                      # Script de datos de ejemplo
 |---|---|---|---|
 | GET | `/health` | Health check | No |
 | POST | `/api/v1/auth/register` | Registrar usuario | No |
-| POST | `/api/v1/auth/login` | Login (OAuth2) | No |
+| POST | `/api/v1/auth/login` | Login web (OAuth2, cookies) | No |
+| POST | `/api/v1/auth/token` | Login móvil (OAuth2, devuelve ambos tokens) | No |
+| POST | `/api/v1/auth/token/refresh` | Refresco de tokens para clientes móviles | No |
+| POST | `/api/v1/auth/refresh` | Refresco de sesión web (cookie) | No |
 | POST | `/api/v1/auth/logout` | Cerrar sesión (borra cookie) | No |
 | GET | `/api/v1/auth/me` | Usuario actual | Usuario |
 | GET | `/api/v1/venues/` | Listar recintos | No |
@@ -143,11 +146,16 @@ seed.py                      # Script de datos de ejemplo
 
 ## Autenticación
 
-La app usa **JWT** en dos modalidades:
+La app usa **JWT** en tres modalidades:
 
 - **API / Swagger / tests**: header `Authorization: Bearer <token>`.
-- **Frontend**: el login guarda el JWT en una **cookie `HttpOnly`** (`access_token`), que el
+- **Frontend web**: el login guarda el JWT en una **cookie `HttpOnly`** (`access_token`), que el
   navegador envía automáticamente. JavaScript no puede leer el token (mitiga XSS).
+- **App móvil (Capacitor)**: en el WebView las cookies `SameSite` no funcionarían cross-origin,
+  así que la app usa el flujo Bearer: `POST /auth/token` devuelve `access_token` + `refresh_token`
+  en el cuerpo, la app los guarda en su almacenamiento privado y los envía en `Authorization`.
+  El refresco rota el refresh token (`POST /auth/token/refresh`). El flujo por cookies de la web
+  no se ve afectado (el refresh token nunca se expone en el login web).
 
 Rutas del frontend protegidas **del lado del servidor** (`app/web.py`):
 
@@ -200,10 +208,76 @@ enfoque híbrido.
 
 ### Hoja de ruta móvil
 
-1. ✅ **Fase 1 — PWA** (esta sección): instalación, offline básico y mejoras visuales móvil.
-2. ⏳ **Fase 2 — APK nativa con Capacitor**: envolver la SPA React en un shell Android nativo
-   (requiere instalar el Android SDK) y adaptar `api.js` a URL de API configurable + token Bearer.
+1. ✅ **Fase 1 — PWA**: instalación, offline básico y mejoras visuales móvil.
+2. ✅ **Fase 2 — APK nativa con Capacitor** (sección siguiente): shell Android nativo que
+   reutiliza la SPA React, con auth Bearer y URL de API configurable.
 3. ⏳ **Fase 3 — Firebase** como plataforma de respaldo (push, analítica o auth).
+
+### Fase 2 — App nativa Android (Capacitor)
+
+`frontend-react/android/` es un **proyecto Android nativo** (Gradle + Android SDK) generado con
+[Capacitor](https://capacitorjs.com): envuelve la SPA React (`webDir: dist`) en un shell nativo
+que se compila a **APK instalable**. Es el enfoque híbrido que pide el enunciado: se reutiliza
+el frontend web tal cual y se compila con herramientas de desarrollo móvil (Gradle/SDK, el mismo
+entorno que Android Studio).
+
+#### Autenticación en móvil
+
+En el WebView las cookies `SameSite` no funcionarían contra una API remota, así que la app usa el
+flujo **Bearer** con endpoints dedicados (`app/api/v1/auth.py`):
+
+- `POST /api/v1/auth/token` → devuelve `access_token` + `refresh_token` en el cuerpo (sin cookies).
+- `POST /api/v1/auth/token/refresh` → rota el refresh token y emite un nuevo par.
+- `frontend-react/src/api.js` detecta automáticamente el modo: si la URL de la API es absoluta
+  (modo móvil) usa Bearer + tokens en el almacenamiento del WebView; si es relativa (web) usa
+  cookies `HttpOnly` como antes. Los tests del flujo web garantizan que no se expone el refresh
+  token (`tests/test_mobile_auth.py`).
+
+#### Pantalla "Conexión" (⚙️)
+
+La URL de la API se fija en el build (`VITE_API_BASE`) y puede **cambiarse en tiempo real** desde
+la pantalla ⚙️ Conexión de la app (útil para apuntar al emulador, a la red local o a producción
+sin recompilar). Al cambiarla, la sesión guardada se invalida.
+
+#### Compilar la APK
+
+Requisitos: JDK 17+ (tenéis OpenJDK 21), Android SDK con `platforms;android-37.0` y
+`build-tools;37.0.0` (Cmdline Tools), y Node 18+.
+
+```bash
+cd frontend-react
+
+# 1) Build de la SPA en modo móvil (la URL por defecto es la del emulador Android;
+#    usad la URL de Render o la IP local de vuestro Mac si probáis en un móvil físico)
+VITE_API_BASE=http://10.0.2.2:8010 npm run build
+
+# 2) Sincronizar la web con el proyecto nativo
+npx cap sync android
+
+# 3) Compilar la APK debug
+cd android && ./gradlew assembleDebug
+# → android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Si Gradle no encuentra el SDK: `export ANDROID_HOME=~/Library/Android/sdk` (o cread
+`android/local.properties` con `sdk.dir=...`; ya está ignorado por git).
+
+#### Instalar en un móvil
+
+1. **Con USB**: activar "Depuración USB" en el móvil → `adb install -r app-debug.apk`.
+2. **Sin USB**: copiar la APK al móvil (Drive/AirDrop/cable) y abrirla; Android pedirá permitir
+   "instalar apps de orígenes desconocidos" para esa app.
+3. Abrir la app → pantalla **⚙️ Conexión** → poner la URL de la API (p. ej. `http://IP-del-Mac:8010`
+   con `docker compose up -d` en el Mac, o la URL de Render) → iniciar sesión.
+
+#### Notas de seguridad
+
+- `usesCleartextTraffic="true"` en el manifest solo permite http:// en desarrollo (emulador/red
+  local). En producción la API es **HTTPS** (Render) y el flag podría quitarse.
+- Los tokens viven en el `localStorage` del WebView (sandbox privado de la app, no accesible
+  desde otras apps ni desde la web). Mejora futura: almacenamiento cifrado con
+  `@capacitor/preferences` + keystore, o `Capacitor SecureStorage`.
+- El refresh token rota en cada uso (igual que el flujo web por cookies).
 
 ## Frontend React (SPA)
 
