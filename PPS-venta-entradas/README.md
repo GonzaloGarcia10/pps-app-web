@@ -79,6 +79,11 @@ docker compose down           # parar
 docker compose down -v        # parar + borrar los datos de la BD
 ```
 
+> **Nota:** la imagen `app` copia el código en tiempo de build (`COPY . .`). Tras
+> modificar código (frontend o backend), recrea el contenedor con
+> `docker compose up -d --build app` para que `localhost:8010` sirva la versión
+> nueva. Los datos no se pierden: viven en el volumen `db-data` del servicio `db`.
+
 | Servicio | Detalle |
 |---|---|
 | `app` | Construido desde el `Dockerfile`; corre como usuario sin privilegios, autoseed con `SEED_ON_START=true` |
