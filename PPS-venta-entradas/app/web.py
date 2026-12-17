@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.core.config import settings
@@ -48,6 +48,33 @@ def get_user_from_cookie(request: Request) -> Optional[User]:
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request):
     return templates.TemplateResponse(request, "index.html")
+
+
+@router.api_route("/manifest.webmanifest", methods=["GET", "HEAD"], include_in_schema=False)
+def web_manifest():
+    """Manifiesto PWA servido desde la raíz con el MIME correcto."""
+    response = FileResponse(
+        STATIC_DIR / "manifest.webmanifest",
+        media_type="application/manifest+json",
+    )
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@router.api_route("/sw.js", methods=["GET", "HEAD"], include_in_schema=False)
+def service_worker():
+    """Service worker servido desde la raíz.
+
+    Debe vivir en / para que su scope cubra todo el sitio, y nunca cachearse
+    el propio script para que las actualizaciones se propaguen.
+    """
+    response = FileResponse(
+        STATIC_DIR / "sw.js",
+        media_type="application/javascript",
+    )
+    response.headers["Service-Worker-Allowed"] = "/"
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 @router.get("/login", response_class=HTMLResponse)

@@ -14,6 +14,7 @@ Aplicación completa (API REST + interfaz web) desarrollada con FastAPI para la 
 - Estados de tickets: reservado, confirmado, cancelado, usado
 - Tipos de eventos: cine, teatro, concierto, deporte, congreso, otro
 - Panel de administración web para crear recintos, eventos y asientos
+- **Versión móvil instalable (PWA)**: manifest, service worker con soporte offline y botón de instalación
 
 ## Instalación
 
@@ -161,6 +162,48 @@ El logout (`POST /api/v1/auth/logout`) elimina la cookie.
 2. Abrir `http://localhost:8000`.
 3. Iniciar sesión como `admin` / `admin123` para crear recintos, eventos y asientos desde el panel **Admin**.
 4. Registrarse como usuario normal para comprar entradas desde la página de cada evento.
+
+## 📱 Versión móvil (PWA)
+
+La web es una **Progressive Web App**: se puede instalar en el móvil (Android e iOS) desde el
+navegador y funciona como una app más, con icono propio, pantalla completa y soporte offline
+básico. Reutiliza el 100% del frontend (mismo estilo, mismos componentes), tal y como pide el
+enfoque híbrido.
+
+### Cómo instalarla
+
+- **Android (Chrome/Edge):** abrir la web → menú ⋮ → *"Instalar app"* (o el botón **📲 Instalar app**
+  que aparece en la barra de navegación cuando el navegador lo permite).
+- **iOS (Safari):** abrir la web → botón *Compartir* → *"Añadir a pantalla de Inicio"*.
+
+### Piezas
+
+| Archivo | Rol |
+|---|---|
+| `frontend/static/manifest.webmanifest` | Manifiesto PWA (nombre, iconos, color de tema, pantalla completa) |
+| `frontend/static/sw.js` | Service worker: cache de assets y páginas |
+| `frontend/static/js/pwa.js` | Registro del SW, botón "Instalar app" e indicador offline |
+| `frontend/static/icons/` | Iconos 180/192/512 px (+ versión *maskable* para Android) |
+| `app/web.py` | Sirve `/manifest.webmanifest` y `/sw.js` desde la raíz (scope completo) |
+
+### Estrategia de caché del service worker
+
+- **`/api/...` → nunca se cachea** (siempre red): los datos de eventos, butacas y entradas
+  están siempre frescos.
+- **`/static/...` → cache-first** con revalidación: las URLs llevan `?v=<timestamp>`
+  (cache-busting), así cualquier cambio se propaga solo.
+- **Páginas HTML → network-first** con fallback a la última versión guardada: la app abre
+  aunque no haya conexión (mostrando un aviso "📡 Sin conexión").
+
+> La PWA requiere **HTTPS o localhost** para que los navegadores habiliten el service worker.
+> En Render (HTTPS) funciona directamente.
+
+### Hoja de ruta móvil
+
+1. ✅ **Fase 1 — PWA** (esta sección): instalación, offline básico y mejoras visuales móvil.
+2. ⏳ **Fase 2 — APK nativa con Capacitor**: envolver la SPA React en un shell Android nativo
+   (requiere instalar el Android SDK) y adaptar `api.js` a URL de API configurable + token Bearer.
+3. ⏳ **Fase 3 — Firebase** como plataforma de respaldo (push, analítica o auth).
 
 ## Frontend React (SPA)
 
