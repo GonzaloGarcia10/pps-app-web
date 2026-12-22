@@ -1,2 +1,2 @@
 # Test de estrés (Locust)
-locust>=2.29.0
+locust>=2.48.0
